@@ -1146,6 +1146,10 @@ uint32_t RALocalAllocator::decideOnReassignment(RegGroup group, uint32_t workId,
       return workReg->homeRegId();
   }
 
+  // Prefer move instead of spill for vector registers.
+  if (group == RegGroup::kVec)
+    return Support::ctz(allocableRegs);
+
   // TODO: [Register Allocator] This could be improved.
 
   // Decided to SPILL.

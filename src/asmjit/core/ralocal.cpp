@@ -669,6 +669,21 @@ Error RALocalAllocator::allocInst(InstNode* node) noexcept {
         if (_curAssignment.isPhysAssigned(group, assignedId)) {
           uint32_t workId = _curAssignment.physToWorkId(group, assignedId);
 
+          // OPTIMIZATION: Assign the USE register here if it's possible.
+          RATiedReg *targetTiedReg = RALocal_findTiedRegByWorkId(tiedRegs, count, workId);
+          if (targetTiedReg) {
+            uint32_t useId = targetTiedReg->useId();
+            int isPhysAssigned = (useId == 0xff) ? -1 : _curAssignment.isPhysAssigned(group, useId);
+            if (isPhysAssigned == 0) {
+              ASMJIT_PROPAGATE(onMoveReg(group, workId, useId, assignedId));
+              targetTiedReg->markUseDone();
+              if (targetTiedReg->isWrite())
+                _curAssignment.makeDirty(group, workId, useId);
+              usePending--;
+              continue;
+            }
+          }
+
           // DECIDE whether to MOVE or SPILL.
           if (allocableRegs) {
             uint32_t reassignedId = decideOnReassignment(group, workId, assignedId, allocableRegs);

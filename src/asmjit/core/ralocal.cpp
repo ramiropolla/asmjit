@@ -906,7 +906,7 @@ Error RALocalAllocator::allocInst(InstNode* node) noexcept {
         if (lead->isOutConsecutive()) {
           uint32_t bestScore = 0;
           uint32_t bestLeadReg = 0xFFFFFFFF;
-          RegMask allocableRegs = _availableRegs[group] & ~(outRegs | avoidRegs);
+          RegMask allocableRegs = _availableRegs[group] & ~(outRegs | avoidRegs | liveRegs);
 
           Support::BitWordIterator<uint32_t> it(lead->outRegMask());
           while (it.hasNext()) {

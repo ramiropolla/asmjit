@@ -1757,9 +1757,9 @@ struct Array {
   }
 
   template<typename Fn>
-  inline void forEach(Fn&& fn) noexcept {
+  inline void forEach(Fn&& func) noexcept {
     for (size_t i = 0; i < N; i++)
-      fn(_data[i]);
+      func(_data[i]);
   }
   //! \}
 };
